@@ -1,0 +1,401 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a2e;--ink2:#4a4a6a;--ink3:#8888aa;
+  --surf:#ffffff;--surf2:#f4f4fb;--surf3:#eeeef8;
+  --accent:#5c3bde;--accent2:#7c5bf0;--accent-light:#ede8fd;
+  --green:#1a9e6e;--green-light:#e2f6ef;
+  --red:#c0392b;--red-light:#fdecea;
+  --border:rgba(92,59,222,0.13);--border2:rgba(0,0,0,0.08);
+  --radius:10px;--radius-lg:16px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--surf2);color:var(--ink)}
+
+.app{max-width:720px;padding:0 0 3rem}
+
+/* TOP BAR */
+.topbar{background:var(--accent);padding:14px 20px;border-radius:var(--radius-lg);margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-icon{width:36px;height:36px;background:rgba(255,255,255,0.18);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.topbar-title{color:#fff;font-size:16px;font-weight:600;letter-spacing:-.2px}
+.topbar-sub{color:rgba(255,255,255,0.7);font-size:12px;margin-top:1px}
+.btn-settings{background:rgba(255,255,255,0.15);border:none;color:#fff;padding:7px 13px;border-radius:8px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-settings:hover{background:rgba(255,255,255,0.25)}
+
+/* SETTINGS DRAWER */
+.settings-drawer{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;display:none}
+.settings-drawer.open{display:block}
+.settings-drawer h3{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg.full{grid-template-columns:1fr}
+.fl{display:flex;flex-direction:column;gap:4px}
+.fl label{font-size:12px;color:var(--ink3);font-weight:500}
+.fl input,.fl select,.fl textarea{padding:8px 11px;font-size:13px;border:1px solid var(--border2);border-radius:8px;background:var(--surf2);color:var(--ink);outline:none;resize:none}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,59,222,0.1)}
+.save-settings{margin-top:14px;padding:8px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500}
+.save-settings:hover{background:var(--accent2)}
+
+/* CARD */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+
+/* FORM */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.row4{display:grid;grid-template-columns:2.2fr 0.8fr 1fr 34px;gap:8px;align-items:end;margin-bottom:7px}
+
+/* ITEMS TABLE HEADER */
+.items-hdr{display:grid;grid-template-columns:2.2fr 0.8fr 1fr 34px;gap:8px;padding:5px 0;font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--surf3);margin-bottom:6px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--ink);font-size:13px;cursor:pointer;font-weight:500;transition:background .15s}
+.btn:hover{background:var(--surf3)}
+.btn-add{background:var(--accent-light);color:var(--accent);border-color:rgba(92,59,222,0.2)}
+.btn-add:hover{background:#ddd6fd}
+.btn-del{background:var(--red-light);color:var(--red);border:none;padding:7px 9px;border-radius:7px;cursor:pointer}
+.btn-del:hover{background:#f5c6c3}
+.btn-gen{width:100%;justify-content:center;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:.1px;margin-top:.75rem}
+.btn-gen:hover{background:var(--accent2)}
+
+/* TOTALS */
+.totals{background:var(--surf2);border-radius:10px;padding:12px 14px;margin-top:10px}
+.trow{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:3px 0}
+.trow.grand{font-size:15px;font-weight:700;color:var(--ink);border-top:1px solid var(--border2);padding-top:8px;margin-top:5px}
+
+/* GST ROW */
+.gst-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.gst-row label{font-size:12px;color:var(--ink3);font-weight:500;white-space:nowrap}
+.gst-row input{width:70px;padding:6px 10px;font-size:13px;border:1px solid var(--border2);border-radius:7px;background:var(--surf2);color:var(--ink);outline:none}
+.gst-row input:focus{border-color:var(--accent)}
+
+/* ===== BILL PREVIEW ===== */
+.bill-wrap{display:none}
+.bill-wrap.show{display:block}
+.bill-paper{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;font-family:'Segoe UI',sans-serif}
+
+.bill-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1.25rem;border-bottom:2px solid var(--accent);margin-bottom:1.25rem}
+.bill-shop-name{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-.3px}
+.bill-shop-addr{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.bill-shop-contact{font-size:12px;color:var(--ink3);margin-top:2px}
+.bill-tag{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:.5px;margin-top:6px}
+.bill-meta-right{text-align:right;font-size:12px;color:var(--ink2)}
+.bill-meta-right strong{font-size:14px;color:var(--ink);display:block;margin-bottom:3px}
+
+.bill-cust{background:var(--surf2);border-radius:8px;padding:10px 14px;margin-bottom:1.25rem;display:flex;justify-content:space-between;font-size:13px}
+.bill-cust-name{font-weight:600;color:var(--ink);font-size:14px}
+.bill-cust-sub{color:var(--ink3);font-size:12px;margin-top:2px}
+
+.bill-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1rem}
+.bill-table thead tr{border-bottom:2px solid var(--surf3)}
+.bill-table th{padding:8px 10px;font-weight:600;color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left}
+.bill-table th:last-child,.bill-table td:last-child{text-align:right}
+.bill-table td{padding:8px 10px;border-bottom:1px solid var(--surf3);color:var(--ink)}
+.bill-table tbody tr:last-child td{border-bottom:none}
+.bill-table tbody tr:nth-child(even){background:var(--surf2)}
+
+.bill-totals-box{max-width:240px;margin-left:auto;background:var(--surf2);border-radius:10px;padding:12px 14px}
+.btrow{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:3px 0}
+.btrow.grand{font-size:15px;font-weight:700;color:var(--accent);border-top:1px solid var(--border2);padding-top:8px;margin-top:4px}
+
+.bill-footer-strip{background:var(--accent);color:#fff;border-radius:8px;text-align:center;padding:10px;margin-top:1.25rem;font-size:12px;font-weight:500}
+
+.bill-actions{display:flex;gap:8px;margin-top:1rem}
+.btn-print{background:var(--green-light);color:var(--green);border-color:rgba(26,158,110,0.2);font-weight:600}
+.btn-print:hover{background:#c3ede0}
+.btn-edit2{background:var(--accent-light);color:var(--accent);border-color:rgba(92,59,222,0.2)}
+.btn-new{background:var(--surf2)}
+</style>
+
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-icon">🏪</div>
+    <div>
+      <div class="topbar-title" id="topbarName">My Shop</div>
+      <div class="topbar-sub" id="topbarSub">Billing Software</div>
+    </div>
+  </div>
+  <button class="btn-settings" onclick="toggleSettings()">
+    <i class="ti ti-settings" aria-hidden="true"></i> Shop Settings
+  </button>
+</div>
+
+<!-- SETTINGS DRAWER -->
+<div class="settings-drawer" id="settingsDrawer">
+  <h3><i class="ti ti-building-store" aria-hidden="true"></i> Shop Details</h3>
+  <div class="sg">
+    <div class="fl">
+      <label>Shop Name *</label>
+      <input type="text" id="sShopName" placeholder="e.g. Patel General Store">
+    </div>
+    <div class="fl">
+      <label>Owner / Proprietor</label>
+      <input type="text" id="sOwner" placeholder="e.g. Ramesh Patel">
+    </div>
+    <div class="fl">
+      <label>Phone</label>
+      <input type="text" id="sPhone" placeholder="e.g. 9876543210">
+    </div>
+    <div class="fl">
+      <label>GST Number (optional)</label>
+      <input type="text" id="sGst" placeholder="e.g. 24ABCDE1234F1Z5">
+    </div>
+  </div>
+  <div class="sg full" style="margin-top:10px">
+    <div class="fl">
+      <label>Address</label>
+      <textarea id="sAddr" rows="2" placeholder="e.g. Shop No. 5, Main Bazaar, Anand - 388001"></textarea>
+    </div>
+    <div class="fl" style="margin-top:8px">
+      <label>Bill Footer Message</label>
+      <input type="text" id="sFooter" placeholder="e.g. Thank you! Visit Again 🙏">
+    </div>
+  </div>
+  <button class="save-settings" onclick="saveSettings()">
+    <i class="ti ti-check" aria-hidden="true"></i> Save & Apply
+  </button>
+  <span id="savedMsg" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✓ Saved!</span>
+</div>
+
+<!-- BILL FORM -->
+<div id="formSection">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-user" aria-hidden="true"></i> Customer Details</div>
+    <div class="row2">
+      <div class="fl"><label>Customer Name *</label><input type="text" id="custName" placeholder="e.g. Mahesh Shah"></div>
+      <div class="fl"><label>Phone Number</label><input type="text" id="custPhone" placeholder="e.g. 9876543210"></div>
+    </div>
+    <div class="row2">
+      <div class="fl"><label>Bill Date</label><input type="date" id="billDate"></div>
+      <div class="fl"><label>Bill Number</label><input type="text" id="billNo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-shopping-cart" aria-hidden="true"></i> Items</div>
+    <div class="items-hdr"><span>Item Name</span><span>Qty</span><span>Rate (₹)</span><span></span></div>
+    <div id="itemsList"></div>
+    <button class="btn btn-add" onclick="addItem()" style="margin-top:6px">
+      <i class="ti ti-plus" aria-hidden="true"></i> Add Item
+    </button>
+    <div class="gst-row">
+      <label>GST %</label>
+      <input type="number" id="gstPct" value="18" min="0" max="100" step="1" onchange="calcTotals()">
+      <div style="font-size:12px;color:var(--ink3)">0 = no tax | 5/12/18/28 = common rates</div>
+    </div>
+    <div class="totals" id="totalBox"></div>
+    <button class="btn-gen" onclick="generateBill()">
+      <i class="ti ti-file-invoice" aria-hidden="true"></i> Generate Bill
+    </button>
+  </div>
+</div>
+
+<!-- BILL PREVIEW -->
+<div class="bill-wrap" id="billWrap">
+  <div class="bill-paper" id="billPaper">
+    <div class="bill-top">
+      <div>
+        <div class="bill-shop-name" id="bShopName">My Shop</div>
+        <div class="bill-shop-addr" id="bAddr"></div>
+        <div class="bill-shop-contact" id="bContact"></div>
+        <div id="bGstNum" style="font-size:11px;color:var(--ink3);margin-top:2px"></div>
+        <span class="bill-tag">TAX INVOICE</span>
+      </div>
+      <div class="bill-meta-right">
+        <strong id="bBillNo">INV-101</strong>
+        <span id="bDate"></span>
+      </div>
+    </div>
+    <div class="bill-cust">
+      <div>
+        <div style="font-size:11px;color:var(--ink3);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.4px">Bill To</div>
+        <div class="bill-cust-name" id="bCustName"></div>
+        <div class="bill-cust-sub" id="bCustPhone"></div>
+      </div>
+    </div>
+    <table class="bill-table">
+      <thead><tr>
+        <th>#</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th>
+      </tr></thead>
+      <tbody id="bBody"></tbody>
+    </table>
+    <div class="bill-totals-box">
+      <div class="btrow"><span>Subtotal</span><span id="bSub">₹0</span></div>
+      <div class="btrow"><span id="bGstLbl">GST (18%)</span><span id="bGstAmt">₹0</span></div>
+      <div class="btrow grand"><span>Total</span><span id="bTotal">₹0</span></div>
+    </div>
+    <div class="bill-footer-strip" id="bFooter">Thank you for your purchase! Visit again 🙏</div>
+  </div>
+  <div class="bill-actions">
+    <button class="btn btn-edit2" onclick="editBill()"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button>
+    <button class="btn btn-print" onclick="printBill()"><i class="ti ti-printer" aria-hidden="true"></i> Print / Save PDF</button>
+    <button class="btn btn-new" onclick="newBill()"><i class="ti ti-plus" aria-hidden="true"></i> New Bill</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const CATALOG=["Rice (1kg)","Wheat Flour (1kg)","Sugar (1kg)","Salt (500g)","Tea (250g)","Coffee (200g)","Milk (1L)","Butter (100g)","Biscuits (pkt)","Soap","Shampoo (200ml)","Toothpaste","Bread","Eggs (dozen)","Cooking Oil (1L)","Pen","Notebook","Pencil","Eraser","Ruler","T-Shirt","Jeans","Shoes","Chappal","Cap","Chips (50g)","Cold Drink (500ml)","Water Bottle (1L)","Juice (1L)","Chocolate","Namkeen (200g)","Detergent (500g)","Face Wash","Hand Wash","Sanitizer"];
+let items=[],billNo=101;
+
+let shop={name:"My Shop",owner:"",phone:"",addr:"",gstNum:"",footer:"Thank you for your purchase! Visit again 🙏"};
+
+function init(){
+  const saved=localStorage.getItem('shopSettings');
+  if(saved){shop=JSON.parse(saved);applyShop();}
+  const today=new Date();
+  document.getElementById('billDate').value=today.toISOString().split('T')[0];
+  document.getElementById('billNo').value='INV-'+billNo;
+  // Prefill settings fields
+  document.getElementById('sShopName').value=shop.name||'';
+  document.getElementById('sOwner').value=shop.owner||'';
+  document.getElementById('sPhone').value=shop.phone||'';
+  document.getElementById('sAddr').value=shop.addr||'';
+  document.getElementById('sGst').value=shop.gstNum||'';
+  document.getElementById('sFooter').value=shop.footer||'';
+  addItem();calcTotals();
+}
+
+function applyShop(){
+  document.getElementById('topbarName').textContent=shop.name||'My Shop';
+}
+
+function toggleSettings(){
+  const d=document.getElementById('settingsDrawer');
+  d.classList.toggle('open');
+}
+
+function saveSettings(){
+  shop.name=document.getElementById('sShopName').value.trim()||'My Shop';
+  shop.owner=document.getElementById('sOwner').value.trim();
+  shop.phone=document.getElementById('sPhone').value.trim();
+  shop.addr=document.getElementById('sAddr').value.trim();
+  shop.gstNum=document.getElementById('sGst').value.trim();
+  shop.footer=document.getElementById('sFooter').value.trim()||"Thank you for your purchase! Visit again 🙏";
+  localStorage.setItem('shopSettings',JSON.stringify(shop));
+  applyShop();
+  const msg=document.getElementById('savedMsg');
+  msg.style.display='inline';
+  setTimeout(()=>msg.style.display='none',2000);
+}
+
+function addItem(){
+  items.push({id:Date.now(),name:'',qty:1,rate:0});
+  renderItems();
+}
+function removeItem(id){
+  if(items.length===1)return;
+  items=items.filter(i=>i.id!==id);
+  renderItems();calcTotals();
+}
+function renderItems(){
+  document.getElementById('itemsList').innerHTML=items.map((it,i)=>`
+    <div class="row4">
+      <div class="fl" style="margin:0">
+        <input list="cat_${it.id}" type="text" placeholder="Item name..." value="${it.name}" oninput="upd(${it.id},'name',this.value)" style="font-size:13px">
+        <datalist id="cat_${it.id}">${CATALOG.map(n=>`<option value="${n}">`).join('')}</datalist>
+      </div>
+      <div class="fl" style="margin:0"><input type="number" min="1" step="1" value="${it.qty}" oninput="upd(${it.id},'qty',this.value)" style="font-size:13px"></div>
+      <div class="fl" style="margin:0"><input type="number" min="0" step="0.01" value="${it.rate||''}" placeholder="0.00" oninput="upd(${it.id},'rate',this.value)" style="font-size:13px"></div>
+      <button class="btn-del" onclick="removeItem(${it.id})"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>`).join('');
+}
+function upd(id,f,v){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  it[f]=(f==='name')?v:(parseFloat(v)||0);
+  calcTotals();
+}
+function calcTotals(){
+  const sub=items.reduce((s,i)=>s+i.qty*(i.rate||0),0);
+  const gp=parseFloat(document.getElementById('gstPct').value)||0;
+  const gst=sub*gp/100;
+  document.getElementById('totalBox').innerHTML=`
+    <div class="trow"><span>Subtotal</span><span>₹${sub.toFixed(2)}</span></div>
+    <div class="trow"><span>GST (${gp}%)</span><span>₹${gst.toFixed(2)}</span></div>
+    <div class="trow grand"><span>Total</span><span>₹${(sub+gst).toFixed(2)}</span></div>`;
+}
+
+function generateBill(){
+  const cName=document.getElementById('custName').value.trim();
+  if(!cName){alert('Customer name nakho!');return;}
+  if(!items.some(i=>i.name&&i.rate>0)){alert('Ek item sathe name ane rate nakho!');return;}
+  const sub=items.reduce((s,i)=>s+i.qty*(i.rate||0),0);
+  const gp=parseFloat(document.getElementById('gstPct').value)||0;
+  const gst=sub*gp/100,tot=sub+gst;
+  const dt=document.getElementById('billDate').value;
+  const bn=document.getElementById('billNo').value;
+  const cp=document.getElementById('custPhone').value;
+
+  // Fill bill
+  document.getElementById('bShopName').textContent=shop.name||'My Shop';
+  document.getElementById('bAddr').textContent=shop.addr||'';
+  const contact=[];
+  if(shop.owner)contact.push('Prop: '+shop.owner);
+  if(shop.phone)contact.push('📞 '+shop.phone);
+  document.getElementById('bContact').textContent=contact.join(' | ');
+  document.getElementById('bGstNum').textContent=shop.gstNum?'GSTIN: '+shop.gstNum:'';
+  document.getElementById('bBillNo').textContent=bn;
+  document.getElementById('bDate').textContent=dt?new Date(dt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
+  document.getElementById('bCustName').textContent=cName;
+  document.getElementById('bCustPhone').textContent=cp?'📞 '+cp:'';
+  document.getElementById('bGstLbl').textContent=`GST (${gp}%)`;
+  document.getElementById('bSub').textContent='₹'+sub.toFixed(2);
+  document.getElementById('bGstAmt').textContent='₹'+gst.toFixed(2);
+  document.getElementById('bTotal').textContent='₹'+tot.toFixed(2);
+  document.getElementById('bFooter').textContent=shop.footer||"Thank you! Visit again 🙏";
+  document.getElementById('bBody').innerHTML=items.filter(i=>i.name||i.rate).map((it,idx)=>`
+    <tr><td>${idx+1}</td><td>${it.name||'—'}</td><td>${it.qty}</td><td>₹${(it.rate||0).toFixed(2)}</td><td>₹${(it.qty*(it.rate||0)).toFixed(2)}</td></tr>`).join('');
+
+  document.getElementById('formSection').style.display='none';
+  document.getElementById('billWrap').classList.add('show');
+}
+
+function editBill(){document.getElementById('formSection').style.display='block';document.getElementById('billWrap').classList.remove('show');}
+
+function newBill(){
+  billNo++;items=[];
+  document.getElementById('custName').value='';document.getElementById('custPhone').value='';
+  document.getElementById('billNo').value='INV-'+billNo;
+  document.getElementById('billDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('formSection').style.display='block';
+  document.getElementById('billWrap').classList.remove('show');
+  addItem();calcTotals();
+}
+
+function printBill(){
+  const html=document.getElementById('billPaper').innerHTML;
+  const w=window.open('','_blank','width=750,height=950');
+  w.document.write(`<!DOCTYPE html><html><head><title>Bill - ${shop.name}</title>
+  <style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;padding:2rem;max-width:700px;margin:auto;color:#1a1a2e}
+  .bill-top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1.25rem;border-bottom:2px solid #5c3bde;margin-bottom:1.25rem}
+  .bill-shop-name{font-size:22px;font-weight:700;color:#5c3bde}
+  .bill-shop-addr,.bill-shop-contact{font-size:12px;color:#8888aa;margin-top:3px;line-height:1.5}
+  .bill-tag{display:inline-block;background:#5c3bde;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:.5px;margin-top:6px}
+  .bill-meta-right{text-align:right;font-size:12px;color:#4a4a6a}
+  .bill-meta-right strong{font-size:14px;color:#1a1a2e;display:block;margin-bottom:3px}
+  .bill-cust{background:#f4f4fb;border-radius:8px;padding:10px 14px;margin-bottom:1.25rem;display:flex;justify-content:space-between;font-size:13px}
+  .bill-cust-name{font-weight:600;font-size:14px}
+  .bill-cust-sub{color:#8888aa;font-size:12px;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1rem}
+  thead tr{border-bottom:2px solid #eeeef8}
+  th{padding:8px 10px;font-weight:600;color:#8888aa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left}
+  th:last-child,td:last-child{text-align:right}
+  td{padding:8px 10px;border-bottom:1px solid #eeeef8}
+  tbody tr:nth-child(even){background:#f4f4fb}
+  .bill-totals-box{max-width:240px;margin-left:auto;background:#f4f4fb;border-radius:10px;padding:12px 14px}
+  .btrow{display:flex;justify-content:space-between;font-size:13px;color:#4a4a6a;padding:3px 0}
+  .btrow.grand{font-size:15px;font-weight:700;color:#5c3bde;border-top:1px solid rgba(0,0,0,0.08);padding-top:8px;margin-top:4px}
+  .bill-footer-strip{background:#5c3bde;color:#fff;border-radius:8px;text-align:center;padding:10px;margin-top:1.25rem;font-size:12px;font-weight:500}
+  .bill-actions{display:none}
+  </style></head><body>${html}</body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),500);
+}
+
+init();
+</script>
